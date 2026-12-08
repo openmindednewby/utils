@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.15.0
+
+- NEW-APPLICANT-1 "New applicant page": designPickOf (a design pick resolver: known override wins, else the pick default; moved from compliance-console src/config).
+
 ## 1.14.0
 
 - `readZipEntries(bytes, { names, maxEntryBytes, maxTotalBytes })`: reads only the files `names` accepts, refuses an entry whose declared or inflated size passes the cap (default 64 MB per entry, 256 MB in total) and cancels the inflate stream at the cap. `readXlsxRows` inflates only the workbook, its rels, sharedStrings and the target sheet, each capped at 50 MB, and refuses columns past XFD, rows past 1048576 and more than 1,000,000 cells.
