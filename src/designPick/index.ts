@@ -1,0 +1,1 @@
+export { designPickOf } from './designPickOf';
