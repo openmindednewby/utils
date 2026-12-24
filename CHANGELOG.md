@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.16.0
+
+- `formatMoney(amount, { currency, locale, places })`: formats a decimal money string (never a float; rounds half away from zero, 2 places by default, 4 for unit prices, every digit kept) with the locale currency pattern; empty text when the input is not a decimal (FINREG-BILLING-1 "Metered charges per tenant, user and lead", slice F1).
+
 ## 1.15.0
 
 - NEW-APPLICANT-1 "New applicant page": designPickOf (a design pick resolver: known override wins, else the pick default; moved from compliance-console src/config).

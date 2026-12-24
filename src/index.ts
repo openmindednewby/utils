@@ -20,6 +20,8 @@ export { getErrorMessage } from './error/getErrorMessage';
 // Formatting
 export { formatDate } from './format/formatDate';
 export { megabytesText } from './format/megabytesText';
+export { formatMoney } from './format/formatMoney';
+export type { FormatMoneyOptions } from './format/formatMoney';
 export { isMonth, lastDayOfPeriod, monthName, periodOf, quarterOf, todayIso } from './date/isoDates';
 export { matchName } from './text/matchName';
 export { hundredths, numbersIn, readNumber } from './text/sentenceNumbers';
