@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 1.16.0
 
-- `formatMoney(amount, { currency, locale, places })`: formats a decimal money string (never a float; rounds half away from zero, 2 places by default, 4 for unit prices, every digit kept) with the locale currency pattern; empty text when the input is not a decimal (FINREG-BILLING-1 "Metered charges per tenant, user and lead", slice F1).
+- `formatMoney(amount, { currency, locale, places })`: formats a decimal money string (never a float; rounds half away from zero, 2 places by default, 4 for unit prices, every digit kept) with the locale currency pattern; empty text when the input is not a decimal (BILLING-1 "Metered charges per tenant, user and lead", slice F1).
 
 ## 1.15.0
 
@@ -38,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `reloadPage` no longer treats a click event as its ports, so wiring it straight to a button's `onPress` reloads the page instead of throwing `reload is not a function` (FINREG-FORMS-CRASH-1 "FinReg text inputs crash after the ui-forms upgrade", AC-2).
+- `reloadPage` no longer treats a click event as its ports, so wiring it straight to a button's `onPress` reloads the page instead of throwing `reload is not a function` (FORMS-CRASH-1 "Text inputs crash after the ui-forms upgrade", AC-2).
 
 ### Added
 
@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the header line alone). Pure and DOM-free — the escaping is the whole risk surface, so it lives
   here where a unit test can hammer it, split from any browser download shell (an app-owned,
   side-effecting concern). Exported from the root and as the `csv` namespace + `@dloizides/utils/csv`
-  subpath. Promoted from finreg-web's `utils/exportCsv.ts` (ZY-25) on its 2nd-consumer horizon; the
+  subpath. Promoted from an accounting app's `utils/exportCsv.ts` (ZY-25) on its 2nd-consumer horizon; the
   9 RFC-4180 edge-case tests moved with it unchanged. The DOM `<a download>` shell that consumes it
   stays app-side until a 2nd consumer needs it.
 

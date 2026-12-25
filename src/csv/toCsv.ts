@@ -6,7 +6,7 @@
  * spreadsheet. So the serializer lives here as a pure, total function a unit test can hammer, split
  * from any browser download shell (which is a side-effecting, app-owned concern).
  *
- * Promoted from finreg-web's `utils/exportCsv.ts` (ZY-25) — the escaping logic is universal across
+ * Promoted from an accounting app's `utils/exportCsv.ts` (ZY-25) — the escaping logic is universal across
  * the fleet; the DOM `<a download>` shell that consumes it stays in the app until a 2nd consumer.
  */
 import { isValueDefined } from '../guards/isValueDefined';
