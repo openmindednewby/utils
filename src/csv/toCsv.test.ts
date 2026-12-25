@@ -1,7 +1,7 @@
 /**
  * The CSV serializer's escaping is the whole risk surface — a comma, a quote or a newline inside a
  * value is exactly what turns one row into two columns or two rows in a spreadsheet. So these tests
- * hammer `toCsv`'s field escaping (RFC 4180). Ported from finreg-web on extraction (ZY-25).
+ * hammer `toCsv`'s field escaping (RFC 4180). Ported from an accounting app on extraction (ZY-25).
  */
 import { toCsv, type CsvColumn } from './toCsv';
 
