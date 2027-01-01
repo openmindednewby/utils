@@ -45,6 +45,7 @@ describe('isChunkLoadError', () => {
     'Failed to fetch dynamically imported module: https://app/_layout-abc.js',
     'error loading dynamically imported module',
     'Importing a module script failed',
+    'Loading module /_expo/static/js/web/index-abc.js failed.\n(error: https://app/_expo/static/js/web/index-abc.js)',
     "Expected a JavaScript module script but the server responded with a MIME type of 'text/html'. is not a valid JavaScript MIME type",
   ])('detects stale-chunk message %p', (message) => {
     expect(isChunkLoadError(new Error(message))).toBe(true);
@@ -92,6 +93,33 @@ describe('attemptChunkRecovery — cooldown guard', () => {
   });
 });
 
+describe('attemptChunkRecovery with storage that keeps nothing', () => {
+  it('does not reload, because a repeat could not be stopped', () => {
+    const { ports, reload } = makePorts(null);
+
+    const reloaded = attemptChunkRecovery({ ...ports, recordAttemptAt: jest.fn() });
+
+    expect(reloaded).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('with a full storage that throws, does not reload', () => {
+    const windowReload = stubWindowReload({
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: jest.fn(),
+    });
+
+    const reloaded = attemptChunkRecovery();
+    Reflect.deleteProperty(globalThis, 'window');
+
+    expect(reloaded).toBe(false);
+    expect(windowReload).not.toHaveBeenCalled();
+  });
+});
+
 describe('lazy-route reload loop — the clean mount must not release a live guard', () => {
   /**
    * The defect this pins: on a lazy route the root boundary commits CLEAN (a Suspense
@@ -110,11 +138,11 @@ describe('lazy-route reload loop — the clean mount must not release a live gua
   });
 });
 
-function stubWindowReload(): jest.Mock {
+function stubWindowReload(sessionStorage?: object): jest.Mock {
   const reload = jest.fn();
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
-    value: { location: { reload } },
+    value: { location: { reload }, sessionStorage },
   });
   return reload;
 }

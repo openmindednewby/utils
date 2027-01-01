@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+- `isChunkLoadError` recognises the error Expo throws when a chunk does not load ("Loading module … failed"), so the one guarded reload also works in an Expo web build.
+- `attemptChunkRecovery` does not reload when the browser storage cannot keep the record of the attempt: a repeat could not be stopped.
+
 ## 1.16.0
 
 - `formatMoney(amount, { currency, locale, places })`: formats a decimal money string (never a float; rounds half away from zero, 2 places by default, 4 for unit prices, every digit kept) with the locale currency pattern; empty text when the input is not a decimal (BILLING-1 "Metered charges per tenant, user and lead", slice F1).
