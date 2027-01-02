@@ -1,6 +1,6 @@
 {
   "name": "@dloizides/utils",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Type-safe utility functions for TypeScript projects",
   "keywords": [
     "typescript",
@@ -80,6 +80,16 @@
       "import": {
         "types": "./dist/xlsx/index.d.mts",
         "default": "./dist/xlsx/index.mjs"
+      }
+    },
+    "./load-guard": {
+      "require": {
+        "types": "./dist/loadGuard/index.d.ts",
+        "default": "./dist/loadGuard/index.js"
+      },
+      "import": {
+        "types": "./dist/loadGuard/index.d.mts",
+        "default": "./dist/loadGuard/index.mjs"
       }
     }
   },

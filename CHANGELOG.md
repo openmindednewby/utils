@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.17.0
+
+- `load-guard` subpath (`@dloizides/utils/load-guard`): `generateLoadGuard(config)`, an inline script for the head of the page. When a script of the app does not load it reloads once, then shows a message with a Reload button in the look of the product. It never reloads a page that was opened within a minute of the last automatic reload, however late the script fails. It shares that record with `attemptChunkRecovery`, and leaves a failed later chunk to the app when the app is on screen.
+- **Behaviour change for Expo web apps:** `isChunkLoadError` recognises the error Expo throws when a chunk does not load ("Loading module … failed"). An app that calls `attemptChunkRecovery` in its error boundary now really reloads once by itself when a chunk is missing, for example after a deploy. Until now it showed its general error screen. Input that was not saved is lost in both cases.
+- `attemptChunkRecovery` does not reload when the browser storage cannot keep the record of the attempt: a repeat could not be stopped.
+
 ## 1.16.0
 
 - `formatMoney(amount, { currency, locale, places })`: formats a decimal money string (never a float; rounds half away from zero, 2 places by default, 4 for unit prices, every digit kept) with the locale currency pattern; empty text when the input is not a decimal (BILLING-1 "Metered charges per tenant, user and lead", slice F1).

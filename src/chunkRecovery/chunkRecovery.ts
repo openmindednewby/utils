@@ -50,7 +50,7 @@ declare const window: BrowserWindow | undefined;
  * and only THEN does the dynamic import reject with a 404 chunk. Recovery re-armed itself
  * on every pass, so the reload loop the guard exists to bound ran unbounded.
  */
-const CHUNK_RELOAD_AT = 'ui.chunkReload.attemptedAt';
+export const CHUNK_RELOAD_AT = 'ui.chunkReload.attemptedAt';
 
 /**
  * How long one recorded attempt keeps blocking a second automatic reload.
@@ -62,7 +62,7 @@ const CHUNK_RELOAD_AT = 'ui.chunkReload.attemptedAt';
  * cycle (single-digit seconds, which is what the loop runs at) and far shorter than the gap to
  * a genuinely later, unrelated rollout, which is still allowed to auto-recover once.
  */
-const RECOVERY_COOLDOWN_MS = 60_000;
+export const RECOVERY_COOLDOWN_MS = 60_000;
 
 /** Messages/names emitted by webpack/metro/vite/Safari for a stale-chunk failure. */
 const CHUNK_ERROR_PATTERNS: readonly RegExp[] = [
@@ -73,6 +73,7 @@ const CHUNK_ERROR_PATTERNS: readonly RegExp[] = [
   /error loading dynamically imported module/i,
   /Importing a module script failed/i,
   /is not a valid JavaScript MIME type/i,
+  /Loading module [^ ]+ failed/i,
 ];
 
 /** Injectable side-effect ports; default to the real `window`. */
@@ -121,7 +122,11 @@ function defaultPorts(): ChunkRecoveryPorts {
       return Number.isFinite(parsed) ? parsed : null;
     },
     recordAttemptAt: (at: number): void => {
-      storage?.setItem(CHUNK_RELOAD_AT, String(at));
+      try {
+        storage?.setItem(CHUNK_RELOAD_AT, String(at));
+      } catch {
+        return;
+      }
     },
     clearAttempt: (): void => {
       storage?.removeItem(CHUNK_RELOAD_AT);
@@ -154,6 +159,9 @@ export function attemptChunkRecovery(ports: ChunkRecoveryPorts = defaultPorts())
     return false;
   }
   ports.recordAttemptAt(now);
+  if (ports.readAttemptAt() !== now) {
+    return false;
+  }
   ports.reload();
   return true;
 }
