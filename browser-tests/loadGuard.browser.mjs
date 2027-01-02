@@ -74,7 +74,9 @@ async function open(size, { fails, prepare, path = '/', hasWorker = false }) {
   const seen = { loads: 0 };
   current = { fails, seen };
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) seen.loads += 1;
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      seen.loads += 1;
+    }
   });
   await page.addInitScript(() => {
     const opened = Number(sessionStorage.getItem('test.opened')) + 1;
@@ -83,7 +85,9 @@ async function open(size, { fails, prepare, path = '/', hasWorker = false }) {
   });
   await prepare?.(page);
   await page.goto(origin + path, { waitUntil: 'commit', timeout: SETTLE_MS }).catch(() => undefined);
-  if (!guardIsOn) await page.waitForTimeout(SETTLE_MS);
+  if (!guardIsOn) {
+    await page.waitForTimeout(SETTLE_MS);
+  }
   return { page, seen };
 }
 
@@ -112,7 +116,9 @@ const scenarios = {
   'start script fails every time: message after one silent retry, then Reload brings the app': async (size) => {
     let online = false;
     const { page, seen } = await open(size, { fails: (url) => !online && url.includes('/entry-') });
-    if (guardIsOn) await waitForMessage(page);
+    if (guardIsOn) {
+      await waitForMessage(page);
+    }
     await page.screenshot({ path: join(shots, `start-${guardArg}-${size.width}.png`) });
     assert.equal(seen.loads, 2);
     assert.ok((await textOf(page)).includes(MESSAGE));
@@ -131,7 +137,9 @@ const scenarios = {
     const { page, seen } = await open(size, {
       fails: (url, { loads }) => loads === 1 && url.includes('/entry-'),
     });
-    if (guardIsOn) await waitForApp(page, 2);
+    if (guardIsOn) {
+      await waitForApp(page, 2);
+    }
     assert.equal(seen.loads, 2);
     assert.ok(!(await textOf(page)).includes(MESSAGE) && (await textOf(page)) !== '');
   },
@@ -141,24 +149,32 @@ const scenarios = {
       prepare: (target) => {
         html = page200.replaceAll(entry, entry.replace('/entry-', '/entry-old-'));
         target.on('response', (response) => {
-          if (response.status() === 404 && response.url().includes('/entry-old-')) html = page200;
+          if (response.status() === 404 && response.url().includes('/entry-old-')) {
+            html = page200;
+          }
         });
       },
     });
-    if (guardIsOn) await waitForApp(page, 2);
+    if (guardIsOn) {
+      await waitForApp(page, 2);
+    }
     assert.equal(seen.loads, 2);
     assert.ok(!(await textOf(page)).includes(MESSAGE) && (await textOf(page)) !== '');
   },
   'later chunk fails every time: the message after one silent retry': async (size) => {
     const { page, seen } = await open(size, { fails: (url) => !isStartScript(url) });
-    if (guardIsOn) await waitForMessage(page);
+    if (guardIsOn) {
+      await waitForMessage(page);
+    }
     await page.screenshot({ path: join(shots, `later-${guardArg}-${size.width}.png`) });
     assert.equal(seen.loads, 2);
     assert.ok((await textOf(page)).includes(MESSAGE));
   },
   'later chunk fails once: the app opens after one silent retry': async (size) => {
     const { page, seen } = await open(size, { fails: (url, { loads }) => loads === 1 && !isStartScript(url) });
-    if (guardIsOn) await waitForApp(page, 2);
+    if (guardIsOn) {
+      await waitForApp(page, 2);
+    }
     assert.equal(seen.loads, 2);
     assert.equal(await page.getByRole('button', { name: config.reloadLabel }).count(), 0);
     assert.ok(!(await textOf(page)).includes('went wrong') && (await textOf(page)) !== '');
@@ -177,7 +193,9 @@ for (const src of startScripts) {
   const name = src.slice(CHUNKS.length).replace(/-[0-9a-f]+\.js.*/, '');
   scenarios[`start script ${name} fails every time: the message after one silent retry`] = async (size) => {
     const { page, seen } = await open(size, { fails: (url) => url.includes(src) });
-    if (guardIsOn) await waitForMessage(page);
+    if (guardIsOn) {
+      await waitForMessage(page);
+    }
     await page.screenshot({ path: join(shots, `start-${name}-${guardArg}-${size.width}.png`) });
     assert.equal(seen.loads, 2);
     assert.ok((await textOf(page)).includes(MESSAGE));

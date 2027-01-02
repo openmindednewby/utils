@@ -30,5 +30,26 @@ module.exports = {
     'eqeqeq': ['error', 'always'],
     'curly': ['error', 'all'],
   },
+  overrides: [
+    {
+      files: ['__tests__/**/*.ts'],
+      parserOptions: { project: './tsconfig.test.json' },
+      rules: { 'sonarjs/code-eval': 'off' },
+    },
+    {
+      files: ['*.config.ts', 'browser-tests/**/*.mjs'],
+      extends: ['plugin:@typescript-eslint/disable-type-checked'],
+      parserOptions: { project: null },
+    },
+    {
+      files: ['browser-tests/**/*.mjs'],
+      env: { browser: true },
+      rules: {
+        'no-console': 'off',
+        'sonarjs/no-clear-text-protocols': 'off',
+        '@typescript-eslint/explicit-function-return-type': 'off',
+      },
+    },
+  ],
   ignorePatterns: ['dist/', 'node_modules/', '*.js', '**/*.test.ts'],
 };

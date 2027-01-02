@@ -62,15 +62,19 @@ const ORIGIN = 'https://app.test';
 function fakeStorage(storage: GuardedPageOptions['storage']): object {
   if (storage === 'blocked') {
     return {
-      getItem: () => {
+      getItem: (): never => {
         throw new Error('SecurityError');
       },
     };
   }
   const map = storage instanceof Map ? storage : new Map<string, string>();
   return {
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => (storage === 'keeps nothing' ? undefined : map.set(key, value)),
+    getItem: (key: string): string | null => map.get(key) ?? null,
+    setItem: (key: string, value: string): void => {
+      if (storage !== 'keeps nothing') {
+        map.set(key, value);
+      }
+    },
   };
 }
 
@@ -87,13 +91,13 @@ export function loadGuardedPage(source: string, options: GuardedPageOptions = {}
     body: options.bodyParsed === false ? undefined : body,
     scripts,
     documentElement: {
-      matches: () => {
-        if (options.darkMode === 'invalid selector') throw new Error('SyntaxError');
+      matches: (): boolean => {
+        if (options.darkMode === 'invalid selector') {throw new Error('SyntaxError');}
         return options.darkMode === true;
       },
     },
-    createElement: (tag: string) => new FakeNode(tag),
-    querySelector: () => root,
+    createElement: (tag: string): FakeNode => new FakeNode(tag),
+    querySelector: (): typeof root => root,
     addEventListener: listen,
   };
   runInNewContext(source, {
@@ -111,10 +115,10 @@ export function loadGuardedPage(source: string, options: GuardedPageOptions = {}
     body,
     root,
     scripts,
-    failScript: (src, isAsync) =>
+    failScript: (src, isAsync): void =>
       listeners.get('error')?.({ target: { tagName: 'SCRIPT', src: ORIGIN + src, async: isAsync } }),
-    failImage: () => listeners.get('error')?.({ target: { tagName: 'IMG', src: ORIGIN + '/logo.png' } }),
-    finishParsing: () => {
+    failImage: (): void => listeners.get('error')?.({ target: { tagName: 'IMG', src: ORIGIN + '/logo.png' } }),
+    finishParsing: (): void => {
       document.body = body;
       listeners.get('DOMContentLoaded')?.({ target: document });
     },
