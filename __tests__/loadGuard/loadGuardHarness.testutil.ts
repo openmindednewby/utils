@@ -41,8 +41,9 @@ export class FakeNode {
 export interface GuardedPageOptions {
   storage?: Map<string, string> | 'blocked' | 'keeps nothing';
   rootText?: string;
-  darkMode?: boolean;
+  darkMode?: boolean | 'invalid selector';
   bodyParsed?: boolean;
+  hasTimeOrigin?: boolean;
 }
 
 export interface GuardedPage {
@@ -84,7 +85,12 @@ export function loadGuardedPage(source: string, options: GuardedPageOptions = {}
   const document = {
     body: options.bodyParsed === false ? undefined : body,
     scripts,
-    documentElement: { matches: () => options.darkMode === true },
+    documentElement: {
+      matches: () => {
+        if (options.darkMode === 'invalid selector') throw new Error('SyntaxError');
+        return options.darkMode === true;
+      },
+    },
     createElement: (tag: string) => new FakeNode(tag),
     querySelector: () => root,
     addEventListener: listen,
@@ -92,6 +98,7 @@ export function loadGuardedPage(source: string, options: GuardedPageOptions = {}
   runInNewContext(source, {
     document,
     Date,
+    performance: options.hasTimeOrigin === false ? {} : { timeOrigin: Date.now() },
     setInterval,
     clearInterval,
     location: { origin: ORIGIN, reload },

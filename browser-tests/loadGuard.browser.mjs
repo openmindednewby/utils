@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
 
-const [distArg, playwrightArg, shotsArg, guardArg = 'on', lookArg] = process.argv.slice(2);
+const [distArg, playwrightArg, shotsArg, guardArg = 'on', lookArg, workerArg] = process.argv.slice(2);
 const dist = resolve(distArg);
 const shots = resolve(shotsArg);
 const guardIsOn = guardArg === 'on';
@@ -35,6 +35,7 @@ const guardTag = '<script>' + generateLoadGuard(config) + '</script>';
 const page200 = guardIsOn ? shell.replace('<head>', () => '<head>' + guardTag) : shell;
 const entry = shell.match(/src="([^"]*\/entry-[^"]+)"/)[1];
 const startScripts = [...shell.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]).filter((src) => src.startsWith(CHUNKS));
+const WORKER_FILES = ['/service-worker.js', '/sw-register.js'];
 let html = page200;
 let current = { fails: () => false, seen: { loads: 0 } };
 
@@ -43,6 +44,11 @@ const server = createServer((request, response) => {
   const file = join(dist, path);
   if (path.startsWith(CHUNKS) && current.fails(path, current.seen)) {
     request.socket.resetAndDestroy();
+    return;
+  }
+  if (workerArg && WORKER_FILES.includes(path)) {
+    response.writeHead(200, { 'content-type': TYPES['.js'], 'cache-control': 'no-cache' });
+    response.end(readFileSync(join(resolve(workerArg), path)));
     return;
   }
   if (existsSync(file) && statSync(file).isFile() && extname(file) !== '.html') {
@@ -61,9 +67,9 @@ mkdirSync(shots, { recursive: true });
 
 const isStartScript = (path) => shell.includes(path);
 
-async function open(size, { fails, prepare, path = '/' }) {
-  html = page200;
-  const context = await browser.newContext({ viewport: size, serviceWorkers: 'block' });
+async function open(size, { fails, prepare, path = '/', hasWorker = false }) {
+  html = hasWorker ? page200.replace('</head>', () => '<script async src="/sw-register.js"></script></head>') : page200;
+  const context = await browser.newContext({ viewport: size, serviceWorkers: hasWorker ? 'allow' : 'block' });
   const page = await context.newPage();
   const seen = { loads: 0 };
   current = { fails, seen };
@@ -83,8 +89,8 @@ async function open(size, { fails, prepare, path = '/' }) {
 
 const waitForLoad = (page, load) => page.waitForFunction((count) => window.testOpened >= count, load, { timeout: LIMIT_MS });
 
-async function waitForMessage(page) {
-  await waitForLoad(page, 2);
+async function waitForMessage(page, load = 2) {
+  await waitForLoad(page, load);
   await page.getByText(MESSAGE).last().waitFor({ timeout: LIMIT_MS });
 }
 
@@ -175,6 +181,24 @@ for (const src of startScripts) {
     await page.screenshot({ path: join(shots, `start-${name}-${guardArg}-${size.width}.png`) });
     assert.equal(seen.loads, 2);
     assert.ok((await textOf(page)).includes(MESSAGE));
+  };
+}
+
+if (workerArg) {
+  scenarios['with an active service worker, start script fails every time: message after one silent retry, then Reload brings the app'] = async (size) => {
+    let online = true;
+    const { page, seen } = await open(size, { fails: (url) => !online && url.includes('/entry-'), hasWorker: true });
+    await waitForApp(page, 1);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: LIMIT_MS });
+    online = false;
+    await page.reload({ waitUntil: 'commit' });
+    await waitForMessage(page, 3);
+    assert.equal(seen.loads, 3);
+    assert.ok(await page.evaluate(() => navigator.serviceWorker.controller !== null));
+    online = true;
+    await page.getByRole('button', { name: config.reloadLabel }).click();
+    await waitForApp(page, 4);
+    assert.equal(seen.loads, 4);
   };
 }
 

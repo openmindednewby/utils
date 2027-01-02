@@ -6,6 +6,7 @@ const ENTRY = '/_expo/static/js/web/entry-abc.js';
 const LATER_CHUNK = '/_expo/static/js/web/_layout-def.js';
 const LONG_ENOUGH_TO_BE_SURE_MS = 10_000;
 const COOLDOWN_MS = 60_000;
+const SLOW_FAILURE_MS = 90_000;
 
 const config: LoadGuardConfig = {
   message: MESSAGE,
@@ -51,7 +52,30 @@ describe('a script of the page that fails to load', () => {
     expect(reloaded.body.find('button')?.textContent).toBe('Reload');
   });
 
-  it('more than a minute after the last reload, reloads once again', () => {
+  it('again after the reload, but only after 90 seconds, still shows the message instead of a second reload', () => {
+    const storage = new Map<string, string>();
+    loadGuardedPage(source, { storage }).failScript(ENTRY, false);
+    const reloaded = loadGuardedPage(source, { storage });
+    jest.advanceTimersByTime(SLOW_FAILURE_MS);
+
+    reloaded.failScript(ENTRY, false);
+
+    expect(reloaded.reload).not.toHaveBeenCalled();
+    expect(reloaded.body.find('p')?.textContent).toBe(MESSAGE);
+  });
+
+  it('in a browser that does not tell when the page was opened, never reloads twice', () => {
+    const storage = new Map<string, string>();
+    loadGuardedPage(source, { storage }).failScript(ENTRY, false);
+    const reloaded = loadGuardedPage(source, { storage, hasTimeOrigin: false });
+    jest.advanceTimersByTime(SLOW_FAILURE_MS);
+
+    reloaded.failScript(ENTRY, false);
+
+    expect(reloaded.reload).not.toHaveBeenCalled();
+  });
+
+  it('on a page opened more than a minute after the last reload, reloads once again', () => {
     const storage = new Map<string, string>();
     loadGuardedPage(source, { storage }).failScript(ENTRY, false);
     jest.advanceTimersByTime(COOLDOWN_MS);
@@ -125,11 +149,19 @@ describe('a failure that is not a script of the app', () => {
 });
 
 describe('the message', () => {
-  const shownMessage = (darkMode: boolean): ReturnType<typeof loadGuardedPage> => {
+  const shownMessage = (darkMode: boolean | 'invalid selector'): ReturnType<typeof loadGuardedPage> => {
     const page = loadGuardedPage(source, { storage: 'blocked', darkMode });
     page.failScript(ENTRY, false);
     return page;
   };
+
+  it('with a dark selector the browser does not understand, shows the light look', () => {
+    const light = shownMessage(false).body.children[0].style;
+
+    const page = shownMessage('invalid selector');
+
+    expect(page.body.children[0]?.style).toEqual(light);
+  });
 
   it('takes the screen behind it out of reach of the keyboard', () => {
     const page = shownMessage(false);

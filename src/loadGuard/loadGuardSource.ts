@@ -8,7 +8,7 @@ const RECOVERY_SOURCE = `
     try {
       const last = Number(sessionStorage.getItem(RECORD_KEY));
       const now = Date.now();
-      if (last > 0 && now - last < COOLDOWN_MS) return false;
+      if (last > 0 && !(performance.timeOrigin - last >= COOLDOWN_MS)) return false;
       sessionStorage.setItem(RECORD_KEY, String(now));
       if (sessionStorage.getItem(RECORD_KEY) !== String(now)) return false;
     } catch (_e) {
@@ -34,8 +34,12 @@ const MESSAGE_SOURCE = `
     return node;
   };
   const currentLook = function () {
-    const dark = C.darkLook && C.darkSelector && document.documentElement.matches(C.darkSelector);
-    return dark ? C.darkLook : C.look;
+    try {
+      const dark = C.darkLook && C.darkSelector && document.documentElement.matches(C.darkSelector);
+      return dark ? C.darkLook : C.look;
+    } catch (_e) {
+      return C.look;
+    }
   };
   const productMark = function (look) {
     const name = styled('div', 'font-weight:600;font-size:20px;line-height:28px', C.productName);
