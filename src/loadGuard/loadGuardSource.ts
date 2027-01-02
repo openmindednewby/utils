@@ -8,7 +8,7 @@ const RECOVERY_SOURCE = `
     try {
       const last = Number(sessionStorage.getItem(RECORD_KEY));
       const now = Date.now();
-      if (last > 0 && !(performance.timeOrigin - last >= COOLDOWN_MS)) return false;
+      if (last > 0 && !(Math.min(performance.timeOrigin, STARTED_AT) - last >= COOLDOWN_MS)) return false;
       sessionStorage.setItem(RECORD_KEY, String(now));
       if (sessionStorage.getItem(RECORD_KEY) !== String(now)) return false;
     } catch (_e) {
@@ -120,6 +120,7 @@ export function loadGuardSource(configJson: string): string {
   const COOLDOWN_MS = ${RECOVERY_COOLDOWN_MS};
   const BLANK_CHECK_MS = ${BLANK_CHECK_MS};
   const BLANK_CHECKS = ${BLANK_CHECKS_BEFORE_RECOVERY};
+  const STARTED_AT = Date.now();
   let recovering = false;
   let watching = false;
 ${MESSAGE_SOURCE}${RECOVERY_SOURCE}${DETECTION_SOURCE}})();`;

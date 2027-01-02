@@ -44,6 +44,7 @@ export interface GuardedPageOptions {
   darkMode?: boolean | 'invalid selector';
   bodyParsed?: boolean;
   hasTimeOrigin?: boolean;
+  clockSetBackMs?: number;
 }
 
 export interface GuardedPage {
@@ -98,7 +99,7 @@ export function loadGuardedPage(source: string, options: GuardedPageOptions = {}
   runInNewContext(source, {
     document,
     Date,
-    performance: options.hasTimeOrigin === false ? {} : { timeOrigin: Date.now() },
+    performance: options.hasTimeOrigin === false ? {} : { timeOrigin: Date.now() + (options.clockSetBackMs ?? 0) },
     setInterval,
     clearInterval,
     location: { origin: ORIGIN, reload },

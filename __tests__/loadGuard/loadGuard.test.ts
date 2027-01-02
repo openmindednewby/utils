@@ -7,6 +7,7 @@ const LATER_CHUNK = '/_expo/static/js/web/_layout-def.js';
 const LONG_ENOUGH_TO_BE_SURE_MS = 10_000;
 const COOLDOWN_MS = 60_000;
 const SLOW_FAILURE_MS = 90_000;
+const FIVE_MINUTES_MS = 300_000;
 
 const config: LoadGuardConfig = {
   message: MESSAGE,
@@ -73,6 +74,17 @@ describe('a script of the page that fails to load', () => {
     reloaded.failScript(ENTRY, false);
 
     expect(reloaded.reload).not.toHaveBeenCalled();
+  });
+
+  it('again after the reload, on a computer whose clock was set back, shows the message instead of a second reload', () => {
+    const storage = new Map<string, string>();
+    loadGuardedPage(source, { storage }).failScript(ENTRY, false);
+    const reloaded = loadGuardedPage(source, { storage, clockSetBackMs: FIVE_MINUTES_MS });
+
+    reloaded.failScript(ENTRY, false);
+
+    expect(reloaded.reload).not.toHaveBeenCalled();
+    expect(reloaded.body.find('p')?.textContent).toBe(MESSAGE);
   });
 
   it('on a page opened more than a minute after the last reload, reloads once again', () => {
