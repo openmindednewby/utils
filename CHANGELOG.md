@@ -5,8 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.17.0
 
+- `load-guard` subpath (`@dloizides/utils/load-guard`): `generateLoadGuard(config)`, an inline script for the head of the page. When a script of the app does not load it reloads once, then shows a message with a Reload button in the look of the product. It shares its once-a-minute record with `attemptChunkRecovery`, and leaves a failed later chunk to the app when the app is on screen.
 - `isChunkLoadError` recognises the error Expo throws when a chunk does not load ("Loading module … failed"), so the one guarded reload also works in an Expo web build.
 - `attemptChunkRecovery` does not reload when the browser storage cannot keep the record of the attempt: a repeat could not be stopped.
 
